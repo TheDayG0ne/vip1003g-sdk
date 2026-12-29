@@ -1,0 +1,121 @@
+Notice
+------
+This is the source code distribution for open source with
+redistribution obligations that has been used in the KreaTV Software
+Development Kit. The KreaTV SDK is used by operators and system
+integrators to create a customized bootimage which is commonly
+downloaded to the set-top box over the operator network. The operator
+or system integrator adds their own GUI and possibly extra software in
+that process.
+
+This distribution covers the VIP19x3, VIP1003, VIP1853, VIP1103, VIP1113,
+VIP1113W, VIP2853 and VIP2853C series set-top boxes.
+
+Installing the cross compiler toolchain
+---------------------------------------
+Extract the toolchain archive in /usr/local/kreatv.
+
+
+Installing required external build tools
+----------------------------------------
+Install the patch management tool Quilt, GNU make, GCC, and Python (2.6 or 2.7),
+available as optional packages in major Linux distributions. Also make sure the
+required utilities hostname, rpm2cpio, file, indent, unzip, bison, flex, yacc
+and gperf are installed.
+
+Example:
+
+ * yum install quilt make gcc gcc-c++ python rpm hostname file indent unzip bison flex yacc gperf
+
+or
+
+ * apt-get install quilt make gcc g++ python rpm2cpio hostname file indent unzip bison flex yacc gperf
+
+
+Build environment
+-----------------
+The build scripts in the OSSK require that bash is installed as the default shell.
+This is not the case on some Linux installations (Ubuntu 9.10, for example, uses
+dash as its default shell).
+
+Please update your /bin/sh link to point to /bin/bash:
+ $ cd /bin
+ $ sudo rm sh
+ $ sudo ln -s bash sh
+
+It is also a requirement that python2 is available in the path. If your
+distribution does not set up such a link automatically when installing python
+then please create it, for example:
+
+ $ cd /usr/bin
+ $ sudo ln -s python2.6 python2
+
+If you are running a 64-bit OS you will need to install packages to
+support 32-bit applications.
+
+ * yum install glibc-devel.i686 libgcc.i686 zlib.i686
+ * apt-get install libc6-dev-i386 lib32z1
+
+
+Building the cross compiler toolchain
+-------------------------------------
+Extract the toolchain src archive. Run make from the src root directory. This
+is only needed if the pre built toolchain is not installed or if modifications
+to binutils, gcc or glibc are needed.
+
+
+Building
+--------
+
+For specific build instructions for VIP19x3, VIP1003 and VIP1853 models,
+please refer to README_vip19x3. For building VIP1103, VIP1113, VIP1113W,
+VIP2853 VIP2853C models, please refer to the instructions in README_vip28x3.
+
+For example,
+Run the build_image_vip19x3.sh script from bootimage/tools. This will create:
+
+ * bootimage/tools/vip19x3/kernel-nfs
+   - Linux kernel image with NFS support
+ * bootimage/tools/vip19x3/rootdisk.tar.gz
+   - Tarball of the root filesystem
+ * bootimage/tools/vip19x3/boot
+   - Bootimage
+ * bootimage/tools/vip19x3/debug-boot
+   - Bootimage with NFS support
+
+build_image_vip19x3.sh creates images for VIP19x3, VIP1003 and VIP1853.
+
+Altering a bootimage
+--------------------
+For example,
+Modify build_image_vip19x3.sh to have more files
+added to the bootimage.
+
+
+Boot methods
+------------
+What's required:
+ * TFTP server
+ * DHCP server
+
+What's optional:
+ * NFS server
+
+For configuring the server daemons consult your system documentation. An
+example of relevant dhcpd options follows below.
+
+Configuring the dhcpd DHCP server for booting TFTP bootimage:
+
+host clientname {
+  next-server 0.0.0.0;                           # TFTP server IP
+  filename "/tftpboot/boot";                     # bootimage location
+}
+
+Configuring the dhcpd DHCP server for booting TFTP kernel and NFS rootdisk:
+
+host clientname {
+  next-server 0.0.0.0;                           # TFTP server IP
+  filename "/tftpboot/kernel-debug.pre_vip1903"; # kernel location
+  option swap-server 0.0.0.0;                    # NFS server IP
+  option root-path "/nfs/rootdisk";              # rootdisk location
+}

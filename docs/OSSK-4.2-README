@@ -1,0 +1,123 @@
+Notice
+------
+This is the source code distribution for open source with
+redistribution obligations that has been used in the KreaTV Software
+Development Kit. The KreaTV SDK is used by operators and system
+integrators to create a customized bootimage which is commonly
+downloaded to the set-top box over the operator network. The operator
+or system integrator adds their own GUI and possibly extra software in
+that process.
+
+This distribution covers the VIP19x0, VIP19x3 and VIP1003 series
+set-top boxes, hereby referred to as VIP1900. To get the corresponding
+description for VIP1903 or VIP1003, just replace the text "1900" with
+"1903" in all places below.
+
+VIP1900 STB's are only available in secure versions. Secure
+versions will only boot signed software images. The resulting
+kernel/boot images signed with the keys supplied with this
+distribution (located in dist/config/keys) will boot on a development
+kit secure VIP1900.
+
+
+Installing the cross compiler toolchain
+---------------------------------------
+Extract the toolchain archive in /usr/local/motorola.
+
+
+Installing required external build tools
+----------------------------------------
+Install the patch management tool Quilt, which is available as an optional
+package in major Linux distributions. Example:
+
+ * yum install quilt
+
+or
+
+ * apt-get install quilt
+
+Alternatively, build it from source found at
+<http://savannah.nongnu.org/projects/quilt>.
+
+
+Install the perfect hash function generator gperf:
+
+ * yum install gperf
+ * apt-get install gperf
+
+Build it from source: <http://www.gnu.org/software/gperf/>
+
+
+Build environment
+-----------------
+The build scripts in the OSSK require that bash is installed as the default shell.
+This is not the case on some Linux installations (Ubuntu 9.10, for example, uses
+dash as its default shell).
+
+Please update your /bin/sh link to point to /bin/bash:
+ $ cd /bin
+ $ sudo rm sh
+ $ sudo ln -s bash sh
+
+
+Building the cross compiler toolchain
+-------------------------------------
+Extract the toolchain src archive. Run make from the src root directory. This
+is only needed if the pre built toolchain is not installed or if modifications
+to binutils, gcc or glibc are needed.
+
+
+Building
+--------
+Run the build_image_vip19x0.sh or build_image_vip19x3.sh script from
+bootimage/tools. This will create:
+
+ * dist/products/kernel.pre_vip1900
+   - Linux kernel image
+ * dist/products/kernel-debug.pre_vip1900
+   - Linux kernel image with NFS support
+ * bootimage/tools/vip1900/rootdisk.tar.gz
+   - Tarball of the root filesystem
+ * bootimage/tools/vip1900/boot
+   - Bootimage
+ * bootimage/tools/vip1900/debug-boot
+   - Bootimage with NFS support
+
+build_image_vip19x0.sh creates image for VIP19x0; build_image_vip19x3.sh creates
+image for VIP19x3 and VIP1003
+
+
+
+Altering a bootimage
+--------------------
+Modify build_image_vip19x0.sh or build_image_vip19x3.sh to have more files
+added to the bootimage.
+
+
+Boot methods
+------------
+What's required:
+ * TFTP server
+ * DHCP server
+
+What's optional:
+ * NFS server
+
+For configuring the server daemons consult your system documentation. An
+example of relevant dhcpd options follows below.
+
+Configuring the dhcpd DHCP server for booting TFTP bootimage:
+
+host clientname {
+  next-server 0.0.0.0;                           # TFTP server IP
+  filename "/tftpboot/boot";                     # bootimage location
+}
+
+Configuring the dhcpd DHCP server for booting TFTP kernel and NFS rootdisk:
+
+host clientname {
+  next-server 0.0.0.0;                           # TFTP server IP
+  filename "/tftpboot/kernel-debug.pre_vip1900"; # kernel location
+  option swap-server 0.0.0.0;                    # NFS server IP
+  option root-path "/nfs/rootdisk";              # rootdisk location
+}
